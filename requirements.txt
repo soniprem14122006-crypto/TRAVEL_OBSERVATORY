@@ -1,0 +1,7 @@
+Flask
+prometheus-client
+python-json-logger
+python-dotenv
+pytest
+gunicorn
+streamlit==1.68.0

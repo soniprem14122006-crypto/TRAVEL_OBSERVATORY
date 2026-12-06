@@ -1,0 +1,35 @@
+
+groups:
+  - name: travel_agency_alerts
+    rules:
+
+      # Alert 1: Booking failure rate above 20%
+      - alert: HighBookingFailureRate
+        expr: |
+          (
+            sum(rate(travel_booking_attempts_total{result="failure"}[5m]))
+            /
+            clamp_min(sum(rate(travel_booking_attempts_total[5m])), 0.001)
+          ) > 0.20
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High travel booking failure rate"
+          description: "More than 20% of booking attempts are failing."
+
+      # Alert 2: API response time above 1 second
+      - alert: SlowTravelAPI
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (
+              rate(travel_http_request_duration_seconds_bucket[5m])
+            )
+          ) > 1
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Travel API response is slow"
+          description: "95th percentile API response time exceeds 1 second."
